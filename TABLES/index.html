@@ -1,0 +1,3015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Playhouse Cafe — Board Game Cafe</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Nunito:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- QRCode.js Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  
+  <style>
+    /* VARIABLES & THEME */
+    :root {
+      --bg-dark: #08081a;
+      --bg-card: rgba(13, 13, 38, 0.7);
+      --gold: #d4af37;
+      --gold-glow: rgba(212, 175, 55, 0.4);
+      --text-light: #f1f5f9;
+      --text-muted: #94a3b8;
+      
+      /* Category Colors */
+      --color-card-game: #ff6b9d;
+      --color-board-game: #4ecdc4;
+      --color-strat-board: #ffd93d;
+      --color-strat-card: #a29bfe;
+      --color-strat-game: #74b9ff;
+      --color-dice-game: #6c5ce7;
+      --color-puzzle-game: #a8e6cf;
+      --color-guess-game: #ff8b94;
+      --color-party-game: #fd79a8;
+      --color-family-card: #fdcb6e;
+      --color-connect-game: #00b894;
+      --color-magnet-rope: #e17055;
+      --color-banking-game: #00cec9;
+      --color-detective-game: #95a5a6;
+      --color-logic-game: #0984e3;
+      --color-coin-game: #b2bec3;
+      --color-build-block: #a29bfe;
+      --color-riddle-game: #ff7675;
+      --color-resource-game: #fab1a0;
+      --color-balance-game: #81ecec;
+      --color-food-card: #55efc4;
+      
+      /* Food Category Colors */
+      --food-hot-drinks: #e17055;
+      --food-cold-drinks: #0984e3;
+      --food-snacks: #fdcb6e;
+      --food-desserts: #fd79a8;
+      --food-combos: #6c5ce7;
+    }
+
+    /* GENERAL STYLES */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-light);
+      font-family: 'Nunito', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Twinkling Stars Background */
+    #starfield {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      pointer-events: none;
+    }
+    .star {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background-color: #fff;
+      border-radius: 50%;
+      opacity: 0;
+      animation: twinkle ease-in-out infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0; transform: scale(0.5); }
+      50% { opacity: 0.8; transform: scale(1.2); }
+    }
+
+    /* Ambient Glows */
+    .glow {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(120px);
+      z-index: -1;
+      opacity: 0.15;
+    }
+    .glow-purple {
+      top: -10%;
+      left: -10%;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, #a29bfe 0%, transparent 70%);
+    }
+    .glow-teal {
+      bottom: -10%;
+      right: -10%;
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(circle, #4ecdc4 0%, transparent 70%);
+    }
+    .glow-gold {
+      top: 40%;
+      left: 30%;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, #d4af37 0%, transparent 70%);
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-dark);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--gold);
+      border-radius: 4px;
+      border: 2px solid var(--bg-dark);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #f3cf65;
+    }
+
+    /* HEADER */
+    header {
+      position: sticky;
+      top: 0;
+      background: rgba(8, 8, 26, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 2px solid rgba(212, 175, 55, 0.3);
+      padding: 15px 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-emoji {
+      font-size: 2rem;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .logo-text {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.6rem;
+      font-weight: 900;
+      background: linear-gradient(45deg, #fff, var(--gold), #fff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 2px;
+      text-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    /* Gold Table Badge */
+    .table-badge {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.15) 0%, rgba(212, 175, 55, 0.05) 100%);
+      border: 1.5px solid var(--gold);
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 6px 14px;
+      border-radius: 50px;
+      letter-spacing: 1px;
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .table-badge::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+      animation: badge-shimmer 3s infinite;
+    }
+
+    @keyframes badge-shimmer {
+      0% { left: -100%; }
+      50% { left: 100%; }
+      100% { left: 100%; }
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-light);
+      cursor: pointer;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+
+    .icon-btn:hover {
+      background: rgba(212, 175, 55, 0.15);
+      border-color: var(--gold);
+      box-shadow: 0 0 12px var(--gold-glow);
+      transform: scale(1.05);
+    }
+
+    .cart-btn .badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: #ff6b9d;
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 800;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--bg-dark);
+      animation: pop 0.3s ease-out;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0); }
+      80% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+
+    /* NAVIGATION TABS */
+    .sticky-nav {
+      position: sticky;
+      top: 78px;
+      background: rgba(8, 8, 26, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      z-index: 99;
+      display: flex;
+      justify-content: center;
+      padding: 10px 0;
+      gap: 10px;
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 10px 24px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-tab:hover {
+      color: var(--text-light);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .nav-tab.active {
+      color: var(--gold);
+      background: rgba(212, 175, 55, 0.08);
+      border-color: rgba(212, 175, 55, 0.3);
+      box-shadow: inset 0 0 10px rgba(212, 175, 55, 0.05);
+    }
+
+    /* TABS CONTENT */
+    .tab-content {
+      display: none;
+      padding: 30px 5%;
+      animation: fadeIn 0.4s ease-in-out;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* PAGE TITLE */
+    .section-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 2.2rem;
+      text-align: center;
+      margin-bottom: 15px;
+      color: #fff;
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+    }
+
+    .section-subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      max-width: 600px;
+      margin: 0 auto 35px auto;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    /* CHIPS & FILTER BUTTONS */
+    .filter-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+
+    .filter-chip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-light);
+      padding: 8px 16px;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.25s ease;
+    }
+
+    .filter-chip:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .filter-chip.active {
+      border-color: var(--gold);
+      background: rgba(212, 175, 55, 0.15);
+      color: var(--gold);
+      box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+    }
+
+    /* TAB 1: MENU ITEMS GRID */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 25px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .menu-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(8px);
+    }
+
+    .menu-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--gold);
+      box-shadow: 0 8px 25px rgba(212, 175, 55, 0.15), 0 0 10px rgba(212, 175, 55, 0.05);
+    }
+
+    .menu-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .menu-card-emoji {
+      font-size: 2.2rem;
+      background: rgba(255,255,255,0.05);
+      padding: 8px;
+      border-radius: 12px;
+    }
+
+    .menu-card-category {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 50px;
+      letter-spacing: 0.5px;
+    }
+
+    .menu-card-details {
+      flex-grow: 1;
+      margin-bottom: 20px;
+    }
+
+    .menu-card-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .menu-card-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .menu-card-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+    }
+
+    .menu-card-price {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .btn-add {
+      background: linear-gradient(135deg, var(--gold) 0%, #b89225 100%);
+      color: #08081a;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(212, 175, 55, 0.25);
+    }
+
+    .btn-add:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(212, 175, 55, 0.4);
+      background: linear-gradient(135deg, #ebd057 0%, var(--gold) 100%);
+    }
+
+    /* TAB 2: GAMES CUSTOM CAROUSEL */
+    .carousel-section {
+      width: 100%;
+      padding: 20px 0 40px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+      margin-bottom: 40px;
+    }
+
+    .carousel-container {
+      perspective: 1200px;
+      width: 100%;
+      height: 380px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    .carousel-3d {
+      width: 160px;
+      height: 250px;
+      position: relative;
+      transform-style: preserve-3d;
+      animation: rotateCarousel 28s linear infinite;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .carousel-3d:hover {
+      animation-play-state: paused;
+    }
+
+    @keyframes rotateCarousel {
+      from { transform: rotateY(0deg); }
+      to { transform: rotateY(360deg); }
+    }
+
+    .carousel-card-wrapper {
+      position: absolute;
+      width: 155px;
+      height: 240px;
+      backface-visibility: visible;
+      transition: transform 0.5s ease;
+    }
+
+    /* Metallic Silver Card design */
+    .metallic-card {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #d8d8d8 0%, #ffffff 40%, #eaeaea 60%, #b0b0b0 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5), inset 0 0 12px rgba(255, 255, 255, 0.6);
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    /* Shimmer Effect overlay */
+    .metallic-card::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        to right,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0) 40%,
+        rgba(255, 255, 255, 0.5) 50%,
+        rgba(255, 255, 255, 0) 60%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      transform: rotate(30deg);
+      animation: shimmer 4.5s infinite linear;
+      pointer-events: none;
+    }
+
+    @keyframes shimmer {
+      0% { left: -160%; }
+      50% { left: 120%; }
+      100% { left: 120%; }
+    }
+
+    /* Card Details */
+    .card-corner {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .card-corner.top-left {
+      top: 8px;
+      left: 8px;
+    }
+
+    .card-corner.bottom-right {
+      bottom: 8px;
+      right: 8px;
+      transform: rotate(180deg);
+    }
+
+    .card-corner-emoji {
+      font-size: 1rem;
+      margin-bottom: 2px;
+    }
+
+    .card-corner-difficulty {
+      font-size: 0.65rem;
+      letter-spacing: 0.5px;
+    }
+
+    .card-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-grow: 1;
+      text-align: center;
+      padding: 20px 10px;
+    }
+
+    .card-center-emoji {
+      font-size: 2.8rem;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15));
+    }
+
+    .card-name {
+      font-size: 0.95rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 6px;
+      color: #0f172a;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+    }
+
+    .card-type-badge {
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: #fff;
+      padding: 3px 8px;
+      border-radius: 50px;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+
+    .card-bottom-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-top: 1px solid rgba(0, 0, 0, 0.1);
+      padding-top: 6px;
+    }
+
+    .card-players {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .difficulty-dots {
+      display: flex;
+      gap: 2px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .dot.green { background: #10b981; }
+    .dot.yellow { background: #f59e0b; }
+    .dot.red { background: #ef4444; }
+
+    /* library overlay and spin styling */
+    .library-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 20px;
+      justify-content: center;
+      margin-top: 30px;
+    }
+
+    .game-card-container {
+      width: 155px;
+      height: 240px;
+      position: relative;
+      margin: 0 auto;
+      perspective: 1000px;
+    }
+
+    .game-card-container.spinning .metallic-card {
+      animation: cardSpin 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes cardSpin {
+      0% { transform: rotateY(0deg); }
+      100% { transform: rotateY(360deg); }
+    }
+
+    /* Hover overlay */
+    .card-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(8, 8, 26, 0.92);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 10;
+      padding: 10px;
+      border: 1.5px solid var(--gold);
+    }
+
+    .game-card-container:hover .card-overlay {
+      opacity: 1;
+    }
+
+    .btn-request {
+      background: var(--gold);
+      color: #08081a;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-request:hover {
+      transform: scale(1.05);
+      background: #ebd057;
+      box-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+    }
+
+    /* Locked Overlay (Coming Soon) */
+    .locked-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(2px);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 5;
+    }
+
+    .locked-badge {
+      background: #ef4444;
+      color: white;
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+      box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* VIEW TOGGLE BUTTONS */
+    .view-toggle-container {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 25px;
+      gap: 10px;
+    }
+
+    .toggle-btn {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: var(--text-muted);
+      padding: 10px 20px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .toggle-btn.active {
+      background: var(--gold);
+      color: #08081a;
+      border-color: var(--gold);
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.2);
+    }
+
+    /* GROUPS & HEADERS */
+    .group-section {
+      margin-bottom: 45px;
+    }
+
+    .group-header {
+      font-size: 1.4rem;
+      font-family: 'Cinzel Decorative', serif;
+      font-weight: 700;
+      padding: 8px 16px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.02);
+    }
+
+    .group-count-badge {
+      font-size: 0.8rem;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      padding: 2px 10px;
+      border-radius: 20px;
+    }
+
+    /* TAB 3: QR CODES SYSTEM */
+    .qr-setup-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 30px;
+      max-width: 800px;
+      margin: 0 auto 40px auto;
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .qr-input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 500px;
+      margin: 0 auto 20px auto;
+      text-align: left;
+    }
+
+    .qr-input-group label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .qr-input-group input {
+      background: rgba(8, 8, 26, 0.6);
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: white;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.95rem;
+      transition: border-color 0.25s ease;
+    }
+
+    .qr-input-group input:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 10px rgba(212, 175, 55, 0.15);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold) 0%, #b89225 100%);
+      color: #08081a;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.25);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.4);
+      background: linear-gradient(135deg, #ebd057 0%, var(--gold) 100%);
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      color: var(--text-light);
+      padding: 12px 28px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255,255,255,0.12);
+      transform: translateY(-2px);
+    }
+
+    .qr-grid-display {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* Print styling handles actual grid print out */
+    .qr-card {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      transition: transform 0.25s ease;
+    }
+
+    .qr-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .qr-card-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #08081a;
+      border-bottom: 2px solid var(--gold);
+      padding-bottom: 4px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .qr-code-holder {
+      background: white;
+      padding: 8px;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .qr-card-url {
+      font-size: 0.68rem;
+      color: #64748b;
+      word-break: break-all;
+      text-align: center;
+      max-height: 32px;
+      overflow: hidden;
+      display: block;
+    }
+
+    .qr-card-badge {
+      background: rgba(212, 175, 55, 0.15);
+      border: 1px solid var(--gold);
+      color: #926f0f;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 50px;
+      letter-spacing: 0.5px;
+    }
+
+    /* CART SLIDE-IN DRAWER */
+    .cart-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(4px);
+      z-index: 199;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .cart-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .cart-drawer {
+      position: fixed;
+      top: 0;
+      right: -420px;
+      width: 400px;
+      height: 100%;
+      background: rgba(8, 8, 26, 0.96);
+      border-left: 2px solid rgba(212, 175, 55, 0.3);
+      box-shadow: -10px 0 30px rgba(0,0,0,0.7);
+      z-index: 200;
+      transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+      backdrop-filter: blur(10px);
+    }
+
+    .cart-drawer.open {
+      right: 0;
+    }
+
+    .cart-header {
+      padding: 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cart-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .btn-close-cart {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.5rem;
+      transition: color 0.2s ease;
+    }
+
+    .btn-close-cart:hover {
+      color: var(--gold);
+    }
+
+    .cart-items-list {
+      flex-grow: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .cart-empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 60%;
+      color: var(--text-muted);
+      text-align: center;
+      gap: 15px;
+      padding: 20px;
+    }
+
+    .cart-empty-icon {
+      font-size: 4rem;
+      opacity: 0.3;
+      animation: float 4s ease-in-out infinite;
+    }
+
+    .cart-item-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .cart-item-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-grow: 1;
+    }
+
+    .cart-item-emoji {
+      font-size: 1.8rem;
+      background: rgba(255,255,255,0.04);
+      padding: 6px;
+      border-radius: 8px;
+    }
+
+    .cart-item-details {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .cart-item-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: white;
+    }
+
+    .cart-item-tags {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .cart-item-tag {
+      font-size: 0.65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: white;
+    }
+
+    .cart-item-price {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .btn-remove-item {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: color 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-remove-item:hover {
+      color: #ef4444;
+    }
+
+    .cart-footer {
+      padding: 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(13, 13, 38, 0.8);
+    }
+
+    .cart-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .cart-total-label {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-light);
+    }
+
+    .cart-total-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--gold);
+      text-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+    }
+
+    .btn-checkout {
+      width: 100%;
+      background: linear-gradient(135deg, var(--gold) 0%, #b89225 100%);
+      color: #08081a;
+      border: none;
+      padding: 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+    }
+
+    .btn-checkout:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.5);
+      background: linear-gradient(135deg, #ebd057 0%, var(--gold) 100%);
+    }
+
+    /* TOAST SYSTEM */
+    .toast-container {
+      position: fixed;
+      top: 25px;
+      right: 25px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .toast {
+      background: rgba(8, 8, 26, 0.95);
+      border-radius: 8px;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 320px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      animation: slideInToast 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .toast::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 4px;
+      height: 100%;
+    }
+
+    .toast.teal::before { background: var(--color-board-game); }
+    .toast.gold::before { background: var(--gold); }
+    .toast.purple::before { background: var(--color-dice-game); }
+
+    .toast.teal { border: 1px solid rgba(78, 205, 196, 0.3); }
+    .toast.gold { border: 1px solid rgba(212, 175, 55, 0.3); }
+    .toast.purple { border: 1px solid rgba(108, 92, 231, 0.3); }
+
+    @keyframes slideInToast {
+      from { transform: translateX(120%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .toast-close {
+      margin-left: auto;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .toast-content {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: white;
+    }
+
+    /* ADMIN MODAL */
+    .admin-modal-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(6px);
+      z-index: 299;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .admin-modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .admin-modal {
+      background: rgba(13, 13, 38, 0.95);
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 15px 35px rgba(212, 175, 55, 0.15), 0 0 30px rgba(0,0,0,0.7);
+      display: flex;
+      flex-direction: column;
+      animation: modalScale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes modalScale {
+      from { transform: scale(0.9) translateY(10px); }
+      to { transform: scale(1) translateY(0); }
+    }
+
+    .admin-modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .admin-modal-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    /* Form Styles */
+    .admin-form {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-light);
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+      background: rgba(8, 8, 26, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: white;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.92rem;
+      transition: all 0.25s ease;
+    }
+
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 8px rgba(212, 175, 55, 0.2);
+    }
+
+    .admin-controls-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    /* Menu management list */
+    .admin-menu-list-section {
+      padding: 0 24px 24px 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      margin-top: 10px;
+    }
+
+    .admin-section-subtitle {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin: 20px 0 12px 0;
+    }
+
+    .admin-menu-items {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 250px;
+      overflow-y: auto;
+      padding-right: 5px;
+    }
+
+    .admin-menu-item {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .admin-menu-item-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-delete-menu {
+      background: transparent;
+      border: none;
+      color: #ef4444;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 700;
+      transition: color 0.2s ease;
+    }
+
+    .btn-delete-menu:hover {
+      color: #f87171;
+    }
+
+    .login-container {
+      padding: 40px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .login-title {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.3rem;
+      color: white;
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 40px 5% 30px 5%;
+      background: rgba(5, 5, 18, 0.95);
+      margin-top: 60px;
+      text-align: center;
+    }
+
+    .footer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .footer-logo {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+    }
+
+    .footer-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.2s ease;
+    }
+
+    .footer-link:hover {
+      color: var(--gold);
+    }
+
+    .footer-copyright {
+      font-size: 0.85rem;
+      color: #64748b;
+      margin-top: 10px;
+    }
+
+    /* PRINT ONLY STYLING */
+    #qr-print-area {
+      display: none;
+    }
+
+    @media print {
+      body * {
+        display: none !important;
+      }
+      #qr-print-area, #qr-print-area * {
+        display: block !important;
+      }
+      #qr-print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100% !important;
+        background: white !important;
+        color: black !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .print-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 20px !important;
+        padding: 20px !important;
+        width: 100% !important;
+      }
+      .print-qr-card {
+        background: white !important;
+        color: black !important;
+        border: 2px dashed #94a3b8 !important;
+        border-radius: 12px !important;
+        padding: 20px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        page-break-inside: avoid !important;
+        gap: 12px !important;
+        text-align: center !important;
+        box-shadow: none !important;
+      }
+      .print-qr-title {
+        font-family: 'Cinzel Decorative', serif !important;
+        font-size: 1.5rem !important;
+        font-weight: 800 !important;
+        color: #08081a !important;
+        border-bottom: 2px solid #d4af37 !important;
+        padding-bottom: 6px !important;
+        margin-bottom: 10px !important;
+        width: 100% !important;
+        display: block !important;
+      }
+      .print-qr-code-holder {
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
+        margin: 10px 0 !important;
+      }
+      .print-qr-code-holder img {
+        width: 150px !important;
+        height: 150px !important;
+      }
+      .print-qr-url {
+        font-size: 0.8rem !important;
+        color: #475569 !important;
+        word-break: break-all !important;
+        margin-top: 5px !important;
+        display: block !important;
+      }
+      .print-qr-badge {
+        background: #fef08a !important;
+        border: 1px solid #ca8a04 !important;
+        color: #854d0e !important;
+        font-size: 0.85rem !important;
+        font-weight: 800 !important;
+        padding: 4px 12px !important;
+        border-radius: 50px !important;
+        margin-top: 8px !important;
+        display: inline-block !important;
+      }
+    }
+
+    /* RESPONSIVE DESIGN */
+    @media (max-width: 768px) {
+      header {
+        padding: 15px 4%;
+      }
+      .logo-text {
+        font-size: 1.3rem;
+      }
+      .table-badge {
+        font-size: 0.8rem;
+        padding: 4px 10px;
+      }
+      .nav-tab {
+        padding: 8px 14px;
+        font-size: 0.95rem;
+      }
+      .cart-drawer {
+        width: 100%;
+        right: -100%;
+      }
+      .carousel-container {
+        height: 330px;
+      }
+      .carousel-3d {
+        width: 130px;
+        height: 200px;
+      }
+      .carousel-card-wrapper {
+        width: 130px;
+        height: 200px;
+      }
+      .metallic-card {
+        padding: 8px;
+      }
+      .card-center-emoji {
+        font-size: 2.2rem;
+      }
+      .card-name {
+        font-size: 0.8rem;
+      }
+      .card-corner-emoji {
+        font-size: 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Twinkling Starfield -->
+  <div id="starfield"></div>
+
+  <!-- Ambient Glow overlays -->
+  <div class="glow glow-purple"></div>
+  <div class="glow glow-teal"></div>
+  <div class="glow glow-gold"></div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo-container">
+      <div class="logo-emoji">🎭</div>
+      <div class="logo-text">PLAYHOUSE CAFE</div>
+    </div>
+    
+    <div class="header-controls">
+      <!-- Table Identifier Badge -->
+      <div class="table-badge" id="header-table-badge" onclick="changeTablePrompt()" style="cursor: pointer;" title="Click to change Table">
+        🪑 TABLE T1
+      </div>
+      
+      <!-- Admin Button -->
+      <button class="icon-btn" id="admin-gear-btn" onclick="openAdminModal()" title="Admin Control Panel">
+        ⚙️
+      </button>
+      
+      <!-- Cart Button -->
+      <button class="icon-btn cart-btn" id="cart-btn" onclick="toggleCartDrawer()" title="View Cart">
+        🛒
+        <div class="badge" id="cart-count-badge" style="display: none;">0</div>
+      </button>
+    </div>
+  </header>
+
+  <!-- NAVIGATION TABS -->
+  <nav class="sticky-nav">
+    <button class="nav-tab active" id="tab-btn-menu" onclick="switchTab('menu')">
+      🍽️ Menu
+    </button>
+    <button class="nav-tab" id="tab-btn-games" onclick="switchTab('games')">
+      🎲 Games
+    </button>
+    <button class="nav-tab" id="tab-btn-qrcodes" onclick="switchTab('qrcodes')">
+      🖨️ QR Codes
+    </button>
+  </nav>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- TAB 1: MENU -->
+  <main class="tab-content active" id="tab-menu">
+    <h1 class="section-title">Gamer's Cafe Menu</h1>
+    <p class="section-subtitle">Delicious hot brews, iced shakes, artisanal sandwiches, and special gamer combos to fuel your strategic victories.</p>
+    
+    <!-- Category filter chips -->
+    <div class="filter-container" id="menu-filter-chips">
+      <button class="filter-chip active" onclick="filterMenu('All')">All</button>
+      <button class="filter-chip" onclick="filterMenu('Hot Drinks')">☕ Hot Drinks</button>
+      <button class="filter-chip" onclick="filterMenu('Cold Drinks')">🥤 Cold Drinks</button>
+      <button class="filter-chip" onclick="filterMenu('Snacks')">🍟 Snacks</button>
+      <button class="filter-chip" onclick="filterMenu('Desserts')">🍨 Desserts</button>
+      <button class="filter-chip" onclick="filterMenu('Combos')">🍔 Combos</button>
+    </div>
+
+    <!-- Menu Grid -->
+    <div class="menu-grid" id="menu-items-grid"></div>
+  </main>
+
+  <!-- TAB 2: GAMES -->
+  <main class="tab-content" id="tab-games">
+    <h1 class="section-title">Board Game Library</h1>
+    <p class="section-subtitle">Browse through our vast catalog of 120+ titles. Request a game to your table instantly or check out what is coming soon.</p>
+
+    <!-- SECTION A: 3D ROTATING SHOWCASE CAROUSEL -->
+    <section class="carousel-section">
+      <h2 style="font-family: 'Cinzel Decorative', serif; margin-bottom: 25px; color: var(--gold); text-align: center; font-size: 1.4rem; letter-spacing: 1px;">
+        ⭐ Featured Showcases
+      </h2>
+      <div class="carousel-container">
+        <div class="carousel-3d" id="featured-carousel-3d">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION B: FULL GAME LIBRARY -->
+    <section>
+      <!-- View mode toggles -->
+      <div class="view-toggle-container">
+        <button class="toggle-btn active" id="btn-toggle-category" onclick="setGameViewMode('category')">By Category</button>
+        <button class="toggle-btn" id="btn-toggle-players" onclick="setGameViewMode('players')">By Player Count</button>
+      </div>
+
+      <!-- Category / Player Count filter chips -->
+      <div class="filter-container" id="games-filter-chips">
+        <!-- Populated dynamically by JS depending on mode -->
+      </div>
+
+      <!-- Game grid or grouped lists -->
+      <div id="games-library-container">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- TAB 3: QR CODES -->
+  <main class="tab-content" id="tab-qrcodes">
+    <h1 class="section-title">Table QR Generator</h1>
+    <p class="section-subtitle">Admin Utility to configure the Cafe's table QR code orders. Set your base domain and print the grid of table codes.</p>
+    
+    <div class="qr-setup-card">
+      <div class="qr-input-group">
+        <label for="base-url-input">Base Deployment URL</label>
+        <input type="text" id="base-url-input" placeholder="http://localhost:5000/index.html">
+      </div>
+      <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+        <button class="btn-primary" onclick="generateAllQRs()">
+          🔄 Generate QR Codes
+        </button>
+        <button class="btn-secondary" onclick="printQRCodes()">
+          🖨️ Print All QR Codes
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Grid of QRs -->
+    <div class="qr-grid-display" id="qr-codes-grid"></div>
+  </main>
+
+  <!-- SLIDE-IN CART DRAWER -->
+  <div class="cart-backdrop" id="cart-backdrop" onclick="toggleCartDrawer()"></div>
+  <div class="cart-drawer" id="cart-drawer">
+    <div class="cart-header">
+      <div class="cart-title">Your Order Cart</div>
+      <button class="btn-close-cart" onclick="toggleCartDrawer()">✕</button>
+    </div>
+    
+    <!-- Cart Items list -->
+    <div class="cart-items-list" id="cart-items-list">
+      <!-- Empty state by default -->
+      <div class="cart-empty-state" id="cart-empty-state">
+        <div class="cart-empty-icon">🛒</div>
+        <h3>Your cart is empty</h3>
+        <p style="font-size: 0.9rem;">Select delicious items from our menu or request game titles to start!</p>
+      </div>
+    </div>
+    
+    <div class="cart-footer">
+      <div class="cart-total-row">
+        <div class="cart-total-label">Subtotal:</div>
+        <div class="cart-total-value" id="cart-total-amount">₹0</div>
+      </div>
+      <button class="btn-checkout" onclick="submitOrder()">
+        📲 Send to Kitchen & Billing
+      </button>
+    </div>
+  </div>
+
+  <!-- ADMIN CONTROL MODAL -->
+  <div class="admin-modal-backdrop" id="admin-modal-backdrop">
+    <div class="admin-modal" id="admin-modal">
+      <div class="admin-modal-header">
+        <div class="admin-modal-title">⚙️ Admin Control Panel</div>
+        <button class="btn-close-cart" onclick="closeAdminModal()">✕</button>
+      </div>
+      
+      <!-- Login Form (Password protected) -->
+      <div id="admin-login-screen" class="login-container">
+        <h3 class="login-title">Administrator Authentication</h3>
+        <p style="font-size: 0.9rem; color: var(--text-muted); text-align: center; max-width: 320px;">
+          Please enter the master admin password to access the menus and logs.
+        </p>
+        <div class="form-group" style="width: 100%; max-width: 320px;">
+          <input type="password" id="admin-password" placeholder="Enter Password..." onkeydown="if(event.key === 'Enter') handleAdminLogin()">
+        </div>
+        <button class="btn-primary" onclick="handleAdminLogin()" style="width: 100%; max-width: 320px;">
+          🔓 Authenticate
+        </button>
+      </div>
+
+      <!-- Dashboard Screen -->
+      <div id="admin-dashboard-screen" style="display: none;">
+        <!-- Add Menu Item Form -->
+        <div class="admin-form">
+          <h3 class="admin-section-subtitle" style="margin-top: 0;">➕ Add New Menu Item</h3>
+          
+          <div class="form-group">
+            <label for="menu-item-name">Item Name</label>
+            <input type="text" id="menu-item-name" placeholder="e.g., Spicy Jalapeno Poppers">
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div class="form-group">
+              <label for="menu-item-price">Price (₹)</label>
+              <input type="number" id="menu-item-price" placeholder="e.g., 180" min="0">
+            </div>
+            <div class="form-group">
+              <label for="menu-item-emoji">Emoji Icon</label>
+              <select id="menu-item-emoji">
+                <option value="☕">☕ Coffee Cup</option>
+                <option value="🥤">🥤 Cold Drink</option>
+                <option value="🍟">🍟 French Fries</option>
+                <option value="🍨">🍨 Sizzler Ice Cream</option>
+                <option value="🍔">🍔 Burger</option>
+                <option value="🍕">🍕 Pizza Slice</option>
+                <option value="🥪">🥪 Sandwich</option>
+                <option value="🍰">🍰 Pastry</option>
+                <option value="🧄">🧄 Garlic Bread</option>
+                <option value="🧀">🧀 Cheese Block</option>
+                <option value="🍵">🍵 Tea</option>
+                <option value="🍩">🍩 Donut</option>
+                <option value="🍪">🍪 Cookie</option>
+                <option value="🥞">🥞 Pancake</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="menu-item-category">Category</label>
+            <select id="menu-item-category">
+              <option value="Hot Drinks">Hot Drinks</option>
+              <option value="Cold Drinks">Cold Drinks</option>
+              <option value="Snacks">Snacks</option>
+              <option value="Desserts">Desserts</option>
+              <option value="Combos">Combos</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="menu-item-desc">Description</label>
+            <textarea id="menu-item-desc" rows="3" placeholder="Brief description of flavors, toppings..."></textarea>
+          </div>
+
+          <div class="admin-controls-row">
+            <button class="btn-primary" onclick="handleAddMenuItem()" style="flex: 1;">
+              💾 Save Menu Item
+            </button>
+            <button class="btn-secondary" onclick="resetMenuToDefaults()">
+              🔄 Reset to Defaults
+            </button>
+          </div>
+        </div>
+
+        <!-- Manage Menu Items list -->
+        <div class="admin-menu-list-section">
+          <h3 class="admin-section-subtitle">📋 Current Cafe Menu Items</h3>
+          <div class="admin-menu-items" id="admin-menu-list">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRINT ONLY QR CODE ELEMENT GRID -->
+  <div id="qr-print-area">
+    <div class="print-grid" id="qr-print-grid">
+      <!-- Populated dynamically by JS for print layout -->
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-content">
+      <div class="footer-logo">🎭 PLAYHOUSE CAFE</div>
+      <div class="footer-links">
+        <a href="#menu" class="footer-link" onclick="switchTab('menu'); return false;">Menu</a>
+        <a href="#games" class="footer-link" onclick="switchTab('games'); return false;">Games Library</a>
+        <a href="#qrcodes" class="footer-link" onclick="switchTab('qrcodes'); return false;">QR Generator</a>
+      </div>
+      <div class="footer-copyright">
+        &copy; 2026 Playhouse Cafe. Elegant Board Game Haven. All Rights Reserved.
+      </div>
+    </div>
+  </footer>
+
+  <!-- CORE JAVASCRIPT LOGIC -->
+  <script>
+    /* ==========================================
+       DATA STRUCTURES & DEFAULT LISTS
+       ========================================== */
+    
+    // Category Emojis & Colors Mapping
+    const gameCategoryColors = {
+      "CARD GAME": "#ff6b9d",
+      "BOARD GAME": "#4ecdc4",
+      "STRATEGY BOARD GAME": "#ffd93d",
+      "STRATEGY CARD GAME": "#a29bfe",
+      "STRATEGY GAME": "#74b9ff",
+      "DICE GAME": "#6c5ce7",
+      "PUZZLE GAME": "#a8e6cf",
+      "GUESS GAME": "#ff8b94",
+      "PARTY GAME": "#fd79a8",
+      "FAMILY CARD GAME": "#fdcb6e",
+      "CONNECTING GAME": "#00b894",
+      "MAGNET AND ROPE": "#e17055",
+      "BANKING GAME": "#00cec9",
+      "DETECTIVE GAME": "#95a5a6",
+      "LOGIC GAME": "#0984e3",
+      "COIN GAME": "#b2bec3",
+      "BUILD BLOCK": "#a29bfe",
+      "RIDDLE GAME": "#ff7675",
+      "RESOURCE GAME": "#fab1a0",
+      "BALANCING GAME": "#81ecec",
+      "CARD/BASED ON FOODS": "#55efc4"
+    };
+
+    const gameCategoryEmojis = {
+      "CARD GAME": "🎴",
+      "BOARD GAME": "🎲",
+      "STRATEGY BOARD GAME": "♟️",
+      "STRATEGY CARD GAME": "🃏",
+      "STRATEGY GAME": "🛡️",
+      "DICE GAME": "🎲",
+      "PUZZLE GAME": "🧩",
+      "GUESS GAME": "🕵️",
+      "PARTY GAME": "🎉",
+      "FAMILY CARD GAME": "👨‍👩‍👧‍👦",
+      "CONNECTING GAME": "🔗",
+      "MAGNET AND ROPE": "🧲",
+      "BANKING GAME": "🏦",
+      "DETECTIVE GAME": "🔍",
+      "LOGIC GAME": "🧠",
+      "COIN GAME": "🪙",
+      "BUILD BLOCK": "🧱",
+      "RIDDLE GAME": "🗣️",
+      "RESOURCE GAME": "🌾",
+      "BALANCING GAME": "⚖️",
+      "CARD/BASED ON FOODS": "🍕"
+    };
+
+    // Default Cafe Menu Items
+    const defaultMenu = [
+      { id: 1, name: "Cafe Latte", price: 180, emoji: "☕", category: "Hot Drinks", desc: "Rich espresso blended with steamed milk and a thin layer of foam." },
+      { id: 2, name: "Cappuccino", price: 185, emoji: "☕", category: "Hot Drinks", desc: "Classic espresso topped with equal parts steamed milk and creamy froth." },
+      { id: 3, name: "Belgian Hot Chocolate", price: 220, emoji: "🍫", category: "Hot Drinks", desc: "Decadent, thick melted Belgian chocolate whipped with warm milk." },
+      { id: 4, name: "Double Espresso", price: 120, emoji: "☕", category: "Hot Drinks", desc: "A bold, concentrated shot of premium roasted coffee beans." },
+      { id: 5, name: "Masala Chai", price: 95, emoji: "🍵", category: "Hot Drinks", desc: "Traditional spiced milk tea brewed with cardamom, ginger, and cloves." },
+      { id: 6, name: "Iced Americano", price: 140, emoji: "🧊", category: "Cold Drinks", desc: "Chilled double shot of espresso diluted with cold water and ice." },
+      { id: 7, name: "Oreo Freakshake", price: 240, emoji: "🥤", category: "Cold Drinks", desc: "Thick vanilla milkshake blended with Oreo cookies, chocolate sauce, and whipped cream." },
+      { id: 8, name: "Peach Iced Tea", price: 150, emoji: "🍑", category: "Cold Drinks", desc: "Refreshing black tea infused with sweet peach syrup and mint." },
+      { id: 9, name: "Cold Brew Coffee", price: 170, emoji: "☕", category: "Cold Drinks", desc: "Smooth, low-acid coffee steeped cold for 18 hours." },
+      { id: 10, name: "Classic Mint Mojito", price: 160, emoji: "🍹", category: "Cold Drinks", desc: "Muddled fresh mint leaves, lime juice, sugar, topped with soda and ice." },
+      { id: 11, name: "Cheese Garlic Bread", price: 190, emoji: "🧄", category: "Snacks", desc: "Toasted artisanal baguette with garlic butter and melted mozzarella." },
+      { id: 12, name: "Peri-Peri French Fries", price: 150, emoji: "🍟", category: "Snacks", desc: "Crispy golden fries tossed in spicy peri-peri seasoning, served with mayo." },
+      { id: 13, name: "Nachos Supreme", price: 220, emoji: "🧀", category: "Snacks", desc: "Warm tortilla chips topped with cheese sauce, salsa, sour cream, and jalapenos." },
+      { id: 14, name: "Paneer Tikka Sandwich", price: 210, emoji: "🥪", category: "Snacks", desc: "Grilled sourdough sandwich stuffed with spiced paneer tikka and mint chutney." },
+      { id: 15, name: "Veggie Garden Pizza", price: 320, emoji: "🍕", category: "Snacks", desc: "Thin crust pizza loaded with bell peppers, olives, onions, sweet corn, and mozzarella." },
+      { id: 16, name: "Sizzling Brownie", price: 250, emoji: "🍨", category: "Desserts", desc: "Hot chocolate brownie served on a sizzler plate with vanilla ice cream and hot fudge." },
+      { id: 17, name: "Red Velvet Pastry", price: 180, emoji: "🍰", category: "Desserts", desc: "Moist red velvet layers with smooth cream cheese frosting." },
+      { id: 18, name: "Blueberry Cheesecake", price: 220, emoji: "🍰", category: "Desserts", desc: "Creamy New York style cheesecake with a sweet blueberry compote topping." },
+      { id: 19, name: "Waffles with Ice Cream", price: 240, emoji: "🧇", category: "Desserts", desc: "Freshly baked golden waffle drizzled with maple syrup and served with vanilla scoop." },
+      { id: 20, name: "Gamer's Fuel Combo", price: 399, emoji: "🍔", category: "Combos", desc: "Juicy burger, crispy french fries, and a chilled glass of cola." },
+      { id: 21, name: "Solo Strategist Combo", price: 299, emoji: "☕", category: "Combos", desc: "Double espresso paired with a warm sizzling brownie." },
+      { id: 22, name: "Party Platter Combo", price: 799, emoji: "🍕", category: "Combos", desc: "Veggie garden pizza, cheese garlic bread, nachos supreme, and a pitcher of peach iced tea." }
+    ];
+
+    // Games Library Master Data
+    const gamesData = [
+      // Available Games (70 Total)
+      { id: 1001, name: "Horrible Friends", difficulty: "Easy", category: "CARD GAME", players: "3P", available: true },
+      { id: 1002, name: "Dish Dash", difficulty: "Medium", category: "CARD GAME", players: "2-4P", available: true },
+      { id: 1003, name: "Think A Link", difficulty: "Medium", category: "CARD/BASED ON FOODS", players: "2-4P", available: true },
+      { id: 1004, name: "Kluster", difficulty: "Easy", category: "MAGNET AND ROPE", players: "2-4P", available: true },
+      { id: 1005, name: "Taco Tail", difficulty: "Easy", category: "CARD/BASED ON FOODS", players: "2-8P", available: true },
+      { id: 1006, name: "Who Know You Best", difficulty: "Easy", category: "CARD GAME", players: "2-12P", available: true },
+      { id: 1007, name: "Risk Strike", difficulty: "Medium", category: "STRATEGY CARD GAME", players: "2-5P", available: true },
+      { id: 1008, name: "Tail Spin", difficulty: "Medium", category: "CARD GAME", players: "2-6P", available: true },
+      { id: 1009, name: "Found IT", difficulty: "Medium", category: "BOARD GAME", players: "2-5P", available: true },
+      { id: 1010, name: "Clue Conspiracy", difficulty: "Medium", category: "BOARD GAME", players: "4-10P", available: true },
+      { id: 1011, name: "Memory Chess", difficulty: "Easy", category: "BOARD GAME", players: "2-6P", available: true },
+      { id: 1012, name: "Desi Fued", difficulty: "Medium", category: "CARD GAME", players: "3-20P", available: true },
+      { id: 1013, name: "Wooden Puzzle", difficulty: "Easy", category: "PUZZLE GAME", players: "2-4P", available: true },
+      { id: 1014, name: "UNO Flip", difficulty: "Medium", category: "CARD GAME", players: "2-10P", available: true },
+      { id: 1015, name: "UNO No Mercy", difficulty: "Hard", category: "CARD GAME", players: "2-6P", available: true },
+      { id: 1016, name: "UNO Dare", difficulty: "Medium", category: "CARD GAME", players: "2-10P", available: true },
+      { id: 1017, name: "ButeBuy", difficulty: "Medium", category: "CONNECTING GAME", players: "2-8P", available: true },
+      { id: 1018, name: "The Chameleon", difficulty: "Medium", category: "CARD GAME", players: "3-8P", available: true },
+      { id: 1019, name: "Strike Four", difficulty: "Easy", category: "STRATEGY BOARD GAME", players: "2P", available: true },
+      { id: 1020, name: "Towers Of Treasures", difficulty: "Medium", category: "STRATEGY BOARD GAME", players: "2-4P", available: true },
+      { id: 1021, name: "Nayakas", difficulty: "Hard", category: "STRATEGY BOARD GAME", players: "2-4P", available: true },
+      { id: 1022, name: "Catan", difficulty: "Medium", category: "RESOURCE GAME", players: "3-4P", available: true },
+      { id: 1023, name: "Chappal vs Cockroach", difficulty: "Medium", category: "CARD GAME", players: "2-10P", available: true },
+      { id: 1024, name: "Cuff The Bluff", difficulty: "Medium", category: "GUESS GAME", players: "2-6P", available: true },
+      { id: 1025, name: "Coup", difficulty: "Medium", category: "CARD GAME", players: "2-6P", available: true },
+      { id: 1026, name: "Sounds Fishy", difficulty: "Medium", category: "GUESS GAME", players: "4-10P", available: true },
+      { id: 1027, name: "Muddled", difficulty: "Medium", category: "CARD GAME", players: "2-6P", available: true },
+      { id: 1028, name: "Dare to Ding", difficulty: "Medium", category: "CARD GAME", players: "3-8P", available: true },
+      { id: 1029, name: "Othello", difficulty: "Easy", category: "COIN GAME", players: "2P", available: true },
+      { id: 1030, name: "Shut The Box", difficulty: "Medium", category: "DICE GAME", players: "2-4P", available: true },
+      { id: 1031, name: "Scout It Out", difficulty: "Medium", category: "CARD GAME", players: "3-6P", available: true },
+      { id: 1032, name: "Life in Reteria", difficulty: "Medium", category: "RESOURCE GAME", players: "2-4P", available: true },
+      { id: 1033, name: "Monopoly", difficulty: "Medium", category: "BANKING GAME", players: "2-4P", available: true },
+      { id: 1034, name: "Scotland Yard", difficulty: "Medium", category: "DETECTIVE GAME", players: "3-6P", available: true },
+      { id: 1035, name: "Abalone", difficulty: "Easy", category: "LOGIC GAME", players: "2P", available: true },
+      { id: 1036, name: "Triangle Chess", difficulty: "Easy", category: "LOGIC GAME", players: "2-4P", available: true },
+      { id: 1037, name: "Ettana", difficulty: "Medium", category: "STRATEGY BOARD GAME", players: "2-4P", available: true },
+      { id: 1038, name: "Ticket to Ride", difficulty: "Medium", category: "RESOURCE GAME", players: "2-5P", available: true },
+      { id: 1039, name: "Traiter Tots", difficulty: "Medium", category: "CARD GAME", players: "3-10P", available: true },
+      { id: 1040, name: "Coridor", difficulty: "Easy", category: "BOARD GAME", players: "2-4P", available: true },
+      { id: 1041, name: "HUES and CUES", difficulty: "Medium", category: "STRATEGY BOARD GAME", players: "3-10P", available: true },
+      { id: 1042, name: "Chain Knot", difficulty: "Easy", category: "CONNECTING GAME", players: "2P", available: true },
+      { id: 1043, name: "Not That One", difficulty: "Easy", category: "GUESS GAME", players: "3+P", available: true },
+      { id: 1044, name: "Pun Intended", difficulty: "Medium", category: "CARD GAME", players: "2-10P", available: true },
+      { id: 1045, name: "RummyKub", difficulty: "Medium", category: "STRATEGY CARD GAME", players: "2-4P", available: true },
+      { id: 1046, name: "Taboo", difficulty: "Medium", category: "CARD GAME", players: "2-8P", available: true },
+      { id: 1047, name: "Topple", difficulty: "Easy", category: "BALANCING GAME", players: "2-4P", available: true },
+      { id: 1048, name: "Cluedo", difficulty: "Medium", category: "GUESS GAME", players: "2-6P", available: true },
+      { id: 1049, name: "Jam Slam", difficulty: "Medium", category: "CARD GAME", players: "3-12P", available: true },
+      { id: 1050, name: "Blink", difficulty: "Easy", category: "GUESS GAME", players: "2P", available: true },
+      { id: 1051, name: "Skoodle Strakrr", difficulty: "Easy", category: "BUILD BLOCK", players: "2-4P", available: true },
+      { id: 1052, name: "Jenga", difficulty: "Easy", category: "BUILD BLOCK", players: "2-4P", available: true },
+      { id: 1053, name: "Tapple", difficulty: "Easy", category: "RIDDLE GAME", players: "2-8P", available: true },
+      { id: 1054, name: "Go Goa", difficulty: "Medium", category: "FAMILY CARD GAME", players: "1-6P", available: true },
+      { id: 1055, name: "Trip Trap", difficulty: "Medium", category: "PUZZLE GAME", players: "2-4P", available: true },
+      { id: 1056, name: "Indus", difficulty: "Hard", category: "STRATEGY CARD GAME", players: "2-4P", available: true },
+      { id: 1057, name: "Quick Draw", difficulty: "Easy", category: "CARD GAME", players: "2-4P", available: true },
+      { id: 1058, name: "Road Trip", difficulty: "Medium", category: "STRATEGY CARD GAME", players: "2-4P", available: true },
+      { id: 1059, name: "Monopoly BID", difficulty: "Medium", category: "BANKING GAME", players: "2-5P", available: true },
+      { id: 1060, name: "Monopoly Deal", difficulty: "Easy", category: "CARD GAME", players: "2-5P", available: true },
+      { id: 1061, name: "UNO DOS", difficulty: "Easy", category: "CARD GAME", players: "2-4P", available: true },
+      { id: 1062, name: "Draganoville", difficulty: "Easy", category: "DICE GAME", players: "2-4P", available: true },
+      { id: 1063, name: "PHASE 10", difficulty: "Medium", category: "CARD GAME", players: "2-6P", available: true },
+      { id: 1064, name: "Tough Call", difficulty: "Medium", category: "PARTY GAME", players: "3-5P", available: true },
+      { id: 1065, name: "Face Puzzle", difficulty: "Easy", category: "DICE GAME", players: "2-4P", available: true },
+      { id: 1066, name: "Pokemon TCG", difficulty: "Medium", category: "CARD GAME", players: "2P", available: true },
+      { id: 1067, name: "Naruto TCG", difficulty: "Medium", category: "CARD GAME", players: "2P", available: true },
+      { id: 1068, name: "XO", difficulty: "Easy", category: "BUILD BLOCK", players: "2P", available: true },
+      { id: 1069, name: "Flip Chess Match", difficulty: "Easy", category: "GUESS GAME", players: "2P", available: true },
+      { id: 1070, name: "Rope", difficulty: "Easy", category: "CONNECTING GAME", players: "2P", available: true },
+
+      // Coming Soon Games (52 Total)
+      { id: 2001, name: "Kingdomino", difficulty: "Easy", category: "BOARD GAME", players: "2-4P", available: false },
+      { id: 2002, name: "Sky Team", difficulty: "Medium", category: "BOARD GAME", players: "2P", available: false },
+      { id: 2003, name: "Vegas Dice", difficulty: "Easy", category: "DICE GAME", players: "2-5P", available: false },
+      { id: 2004, name: "Brass Birmingham", difficulty: "Hard", category: "STRATEGY BOARD GAME", players: "2-4P", available: false },
+      { id: 2005, name: "Sea Salt & Paper", difficulty: "Easy", category: "CARD GAME", players: "2-4P", available: false },
+      { id: 2006, name: "Sushi Go", difficulty: "Easy", category: "CARD GAME", players: "2-5P", available: false },
+      { id: 2007, name: "Carcassonne", difficulty: "Easy", category: "BOARD GAME", players: "2-5P", available: false },
+      { id: 2008, name: "Wingspan", difficulty: "Medium", category: "BOARD GAME", players: "1-5P", available: false },
+      { id: 2009, name: "Catan Seafarers", difficulty: "Medium", category: "RESOURCE GAME", players: "3-4P", available: false },
+      { id: 2010, name: "7 Wonders", difficulty: "Medium", category: "STRATEGY BOARD GAME", players: "3-7P", available: false },
+      { id: 2011, name: "Dixit", difficulty: "Easy", category: "PARTY GAME", players: "3-6P", available: false },
+      { id: 2012, name: "Exploding Kittens", difficulty: "Easy", category: "CARD GAME", players: "2-5P", available: false },
+      { id: 2013, name: "Wavelength", difficulty: "Medium", category: "PARTY GAME", players: "2-12P", available: false },
+      { id: 2014, name: "Mafia City", difficulty: "Medium", category: "PARTY GAME", players: "5-15P", available: false },
+      { id: 2015, name: "Secret Hitler", difficulty: "Hard", category: "PARTY GAME", players: "5-10P", available: false },
+      { id: 2016, name: "Sequence", difficulty: "Easy", category: "BOARD GAME", players: "2-12P", available: false },
+      { id: 2017, name: "Pictionary", difficulty: "Easy", category: "PARTY GAME", players: "3-16P", available: false },
+      { id: 2018, name: "Risk Classic", difficulty: "Medium", category: "STRATEGY BOARD GAME", players: "2-6P", available: false },
+      { id: 2019, name: "Splendor", difficulty: "Easy", category: "STRATEGY BOARD GAME", players: "2-4P", available: false },
+      { id: 2020, name: "Terraforming Mars", difficulty: "Hard", category: "STRATEGY BOARD GAME", players: "1-5P", available: false },
+      
+      // 32 More Board Games (Coming Soon)
+      { id: 2021, name: "Codenames", difficulty: "Easy", category: "PARTY GAME", players: "2-8P", available: false },
+      { id: 2022, name: "Azul", difficulty: "Easy", category: "BOARD GAME", players: "2-4P", available: false },
+      { id: 2023, name: "Azul: Summer Pavilion", difficulty: "Medium", category: "BOARD GAME", players: "2-4P", available: false },
+      { id: 2024, name: "Patchwork", difficulty: "Easy", category: "BOARD GAME", players: "2P", available: false },
+      { id: 2025, name: "Pandemic", difficulty: "Medium", category: "BOARD GAME", players: "2-4P", available: false },
+      { id: 2026, name: "Cascadia", difficulty: "Easy", category: "BOARD GAME", players: "1-4P", available: false },
+      { id: 2027, name: "Everdell", difficulty: "Medium", category: "BOARD GAME", players: "1-4P", available: false },
+      { id: 2028, name: "Scythe", difficulty: "Hard", category: "STRATEGY BOARD GAME", players: "1-5P", available: false },
+      { id: 2029, name: "Root", difficulty: "Hard", category: "STRATEGY BOARD GAME", players: "2-4P", available: false },
+      { id: 2030, name: "Concordia", difficulty: "Medium", category: "BOARD GAME", players: "2-5P", available: false },
+      { id: 2031, name: "Sagrada", difficulty: "Easy", category: "BOARD GAME", players: "1-4P", available: false },
+      { id: 2032, name: "MicroMacro", difficulty: "Easy", category: "DETECTIVE GAME", players: "1-4P", available: false },
+      { id: 2033, name: "Calico", difficulty: "Medium", category: "BOARD GAME", players: "1-4P", available: false },
+      { id: 2034, name: "Flamecraft", difficulty: "Easy", category: "BOARD GAME", players: "1-5P", available: false },
+      { id: 2035, name: "Dune: Imperium", difficulty: "Hard", category: "STRATEGY BOARD GAME", players: "1-4P", available: false },
+      { id: 2036, name: "Lost Ruins of Arnak", difficulty: "Medium", category: "STRATEGY BOARD GAME", players: "1-4P", available: false },
+      { id: 2037, name: "Heat: Pedal to the Metal", difficulty: "Medium", category: "BOARD GAME", players: "1-6P", available: false },
+      { id: 2038, name: "The Crew", difficulty: "Medium", category: "CARD GAME", players: "2-5P", available: false },
+      { id: 2039, name: "Mind MGMT", difficulty: "Hard", category: "DETECTIVE GAME", players: "1-5P", available: false },
+      { id: 2040, name: "Unmatched", difficulty: "Medium", category: "BOARD GAME", players: "2-4P", available: false },
+      { id: 2041, name: "Hive", difficulty: "Easy", category: "BOARD GAME", players: "2P", available: false },
+      { id: 2042, name: "Cartographers", difficulty: "Easy", category: "BOARD GAME", players: "1-100P", available: false },
+      { id: 2043, name: "Welcome To...", difficulty: "Easy", category: "BOARD GAME", players: "1-100P", available: false },
+      { id: 2044, name: "Jaipur", difficulty: "Easy", category: "CARD GAME", players: "2P", available: false },
+      { id: 2045, name: "Point Salad", difficulty: "Easy", category: "CARD GAME", players: "2-6P", available: false },
+      { id: 2046, name: "Love Letter", difficulty: "Easy", category: "CARD GAME", players: "2-4P", available: false },
+      { id: 2047, name: "Hanabi", difficulty: "Easy", category: "CARD GAME", players: "2-5P", available: false },
+      { id: 2048, name: "Skull", difficulty: "Easy", category: "PARTY GAME", players: "3-6P", available: false },
+      { id: 2049, name: "Saboteur", difficulty: "Easy", category: "CARD GAME", players: "3-10P", available: false },
+      { id: 2050, name: "Coup: Reformation", difficulty: "Medium", category: "CARD GAME", players: "2-10P", available: false },
+      { id: 2051, name: "Sheriff of Nottingham", difficulty: "Medium", category: "PARTY GAME", players: "3-5P", available: false },
+      { id: 2052, name: "The Resistance", difficulty: "Medium", category: "PARTY GAME", players: "5-10P", available: false }
+    ];
+
+    /* ==========================================
+       GLOBAL STATE VARIABLES
+       ========================================== */
+    let activeTab = 'menu';
+    let activeMenuFilter = 'All';
+    let activeGameViewMode = 'category'; // 'category' or 'players'
+    let activeGameFilter = 'All';
+    
+    let tableId = 'T1'; // Default table
+    let cart = [];
+    let menuItems = [];
+    
+    let isAdminLoggedIn = false;
+
+    /* ==========================================
+       INITIALIZATION
+       ========================================== */
+    window.onload = function() {
+      // 1. Setup Twinkling Stars
+      initStarfield();
+
+      // 2. Parse URL Table Identifier
+      parseTableParameter();
+
+      // 3. Load Menu Items (LocalStorage or Default)
+      loadMenuItems();
+
+      // 4. Initialize Displays
+      renderMenuGrid();
+      renderFeaturedCarousel();
+      renderGamesLibrary();
+      
+      // 5. Setup QR setup URL input default value
+      const baseUrlInput = document.getElementById('base-url-input');
+      const cleanUrl = window.location.href.split('?')[0];
+      baseUrlInput.value = cleanUrl;
+
+      // 6. Generate QR codes automatically on load in printable section
+      generateAllQRs();
+    };
+
+    function initStarfield() {
+      const starfield = document.getElementById('starfield');
+      for (let i = 0; i < 80; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.left = `${Math.random() * 100}%`;
+        star.style.top = `${Math.random() * 100}%`;
+        star.style.animationDuration = `${2 + Math.random() * 4}s`;
+        star.style.animationDelay = `${Math.random() * 5}s`;
+        starfield.appendChild(star);
+      }
+    }
+
+    function parseTableParameter() {
+      const params = new URLSearchParams(window.location.search);
+      const tableParam = params.get('table');
+      if (tableParam && /^T(10|[1-9])$/.test(tableParam)) {
+        tableId = tableParam;
+      }
+      // Update Header badge & document title
+      document.getElementById('header-table-badge').innerHTML = `🪑 TABLE ${tableId}`;
+      document.title = `Playhouse Cafe — Table ${tableId}`;
+    }
+
+    function changeTablePrompt() {
+      const newTable = prompt("Change table number (T1 - T10):", tableId);
+      if (newTable) {
+        const matched = newTable.toUpperCase().trim().match(/^T(10|[1-9])$/);
+        if (matched) {
+          tableId = matched[0];
+          // Update badge
+          document.getElementById('header-table-badge').innerHTML = `🪑 TABLE ${tableId}`;
+          document.title = `Playhouse Cafe — Table ${tableId}`;
+          showFeedbackToast(`Switched to Table ${tableId}!`, 'teal');
+          
+          // Update URL without refreshing the page
+          try {
+            const newUrl = `${window.location.protocol}//${window.location.host}${window.location.pathname}?table=${tableId}`;
+            window.history.pushState({ path: newUrl }, '', newUrl);
+          } catch (e) {
+            console.warn("Could not update URL parameter in address bar due to file:// protocol security restrictions:", e);
+          }
+
+          // Update setup base URL input
+          const baseUrlInput = document.getElementById('base-url-input');
+          baseUrlInput.value = window.location.href.split('?')[0];
+          generateAllQRs();
+        } else {
+          alert("Invalid table number! Please enter a value between T1 and T10.");
+        }
+      }
+    }
+
+    function loadMenuItems() {
+      const stored = localStorage.getItem('playhouse_menu');
+      if (stored) {
+        menuItems = JSON.parse(stored);
+      } else {
+        menuItems = [...defaultMenu];
+        localStorage.setItem('playhouse_menu', JSON.stringify(menuItems));
+      }
+    }
+
+    /* ==========================================
+       TAB NAVIGATION
+       ========================================== */
+    function switchTab(tabName) {
+      activeTab = tabName;
+      
+      // Toggle active states in tabs buttons
+      document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(`tab-btn-${tabName}`).classList.add('active');
+
+      // Toggle active states in content sections
+      document.querySelectorAll('.tab-content').forEach(section => section.classList.remove('active'));
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+      
+      // Auto scroll to top on switch
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ==========================================
+       TAB 1: MENU FUNCTIONS & RENDERING
+       ========================================== */
+    function renderMenuGrid() {
+      const grid = document.getElementById('menu-items-grid');
+      grid.innerHTML = '';
+      
+      const filtered = activeMenuFilter === 'All' 
+        ? menuItems 
+        : menuItems.filter(item => item.category === activeMenuFilter);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 40px;">
+            <p>No items found in this category.</p>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'menu-card';
+        
+        let catColor = 'var(--food-hot-drinks)';
+        if (item.category === 'Cold Drinks') catColor = 'var(--food-cold-drinks)';
+        else if (item.category === 'Snacks') catColor = 'var(--food-snacks)';
+        else if (item.category === 'Desserts') catColor = 'var(--food-desserts)';
+        else if (item.category === 'Combos') catColor = 'var(--food-combos)';
+
+        card.innerHTML = `
+          <div>
+            <div class="menu-card-top">
+              <span class="menu-card-emoji">${item.emoji}</span>
+              <span class="menu-card-category" style="background: ${catColor}15; color: ${catColor}; border: 1px solid ${catColor}40;">
+                ${item.category}
+              </span>
+            </div>
+            <div class="menu-card-details">
+              <h3 class="menu-card-name">${item.name}</h3>
+              <p class="menu-card-desc">${item.desc}</p>
+            </div>
+          </div>
+          <div class="menu-card-bottom">
+            <span class="menu-card-price">₹${item.price}</span>
+            <button class="btn-add" onclick="addToCart('food', ${item.id})">
+              ➕ Add to Order
+            </button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function filterMenu(categoryName) {
+      activeMenuFilter = categoryName;
+      // Toggle active classes on menu filters
+      const container = document.getElementById('menu-filter-chips');
+      container.querySelectorAll('.filter-chip').forEach(btn => {
+        if (btn.innerText.includes(categoryName)) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+      renderMenuGrid();
+    }
+
+    /* ==========================================
+       TAB 2: GAMES SYSTEM & CAROUSEL
+       ========================================== */
+    function renderFeaturedCarousel() {
+      const carousel = document.getElementById('featured-carousel-3d');
+      carousel.innerHTML = '';
+      
+      // Select 7 featured games
+      const featuredList = [
+        gamesData.find(g => g.name === "Catan"),
+        gamesData.find(g => g.name === "Exploding Kittens"),
+        gamesData.find(g => g.name === "Monopoly Deal"),
+        gamesData.find(g => g.name === "Jenga"),
+        gamesData.find(g => g.name === "Coup"),
+        gamesData.find(g => g.name === "Ticket to Ride"),
+        gamesData.find(g => g.name === "Cluedo")
+      ].filter(Boolean); // Filter any undefined values just in case
+
+      const angleStep = 360 / 7;
+      const translateZ = 260; // radius of circular path
+
+      featuredList.forEach((game, idx) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'carousel-card-wrapper';
+        
+        // CSS rotation for exact positioning in 3D circle
+        const angle = idx * angleStep;
+        wrapper.style.transform = `rotateY(${angle}deg) translateZ(${translateZ}px)`;
+
+        const catColor = gameCategoryColors[game.category] || '#ffffff';
+        const catEmoji = gameCategoryEmojis[game.category] || '🎲';
+        
+        // Difficulty dots representation
+        let diffColor = 'green';
+        let diffText = 'Easy';
+        let dotCount = 1;
+        if (game.difficulty === 'Medium') {
+          diffColor = 'yellow';
+          diffText = 'Medium';
+          dotCount = 2;
+        } else if (game.difficulty === 'Hard') {
+          diffColor = 'red';
+          diffText = 'Hard';
+          dotCount = 3;
+        }
+        let dotsHtml = '';
+        for (let d = 0; d < dotCount; d++) {
+          dotsHtml += `<div class="dot ${diffColor}"></div>`;
+        }
+
+        wrapper.innerHTML = `
+          <div class="metallic-card">
+            <!-- Corner Label Top Left -->
+            <div class="card-corner top-left">
+              <span class="card-corner-emoji">${catEmoji}</span>
+              <span class="card-corner-difficulty" style="color: ${catColor};">${game.difficulty[0]}</span>
+            </div>
+
+            <!-- Card Center Content -->
+            <div class="card-center">
+              <span class="card-center-emoji">${catEmoji}</span>
+              <h4 class="card-name">${game.name}</h4>
+              <span class="card-type-badge" style="background: ${catColor};">${game.category}</span>
+            </div>
+
+            <!-- Bottom Row details -->
+            <div class="card-bottom-row">
+              <span class="card-players">👥 ${game.players}</span>
+              <div class="difficulty-dots">
+                ${dotsHtml}
+              </div>
+            </div>
+
+            <!-- Corner Label Bottom Right -->
+            <div class="card-corner bottom-right">
+              <span class="card-corner-emoji">${catEmoji}</span>
+              <span class="card-corner-difficulty" style="color: ${catColor};">${game.difficulty[0]}</span>
+            </div>
+            
+            <!-- Request Game Overlay on Carousel Cards -->
+            <div class="card-overlay">
+              <h4 style="color: white; margin-bottom: 12px; font-size: 0.85rem; text-align: center;">${game.name}</h4>
+              <button class="btn-request" onclick="handleGameRequest(this, ${game.id})">
+                🎲 Request Game
+              </button>
+            </div>
+          </div>
+        `;
+        carousel.appendChild(wrapper);
+      });
+    }
+
+    // Parse Max Players Helper
+    function getMaxPlayers(playersStr) {
+      if (playersStr.includes('+')) return 99; // Big Party
+      const clean = playersStr.replace('P', '').trim();
+      if (clean.includes('-')) {
+        const parts = clean.split('-');
+        return parseInt(parts[1]) || 0;
+      }
+      return parseInt(clean) || 0;
+    }
+
+    function setGameViewMode(mode) {
+      activeGameViewMode = mode;
+      
+      // Toggle button active states
+      document.getElementById('btn-toggle-category').classList.toggle('active', mode === 'category');
+      document.getElementById('btn-toggle-players').classList.toggle('active', mode === 'players');
+
+      // Re-populate filter chips
+      renderGamesFilterChips();
+      
+      // Reset filter to All on view change
+      activeGameFilter = 'All';
+
+      // Render Library Grid
+      renderGamesLibrary();
+    }
+
+    function renderGamesFilterChips() {
+      const chipContainer = document.getElementById('games-filter-chips');
+      chipContainer.innerHTML = '';
+
+      if (activeGameViewMode === 'category') {
+        // Collect all categories present in gamesData
+        const categories = ['All', ...Object.keys(gameCategoryColors)];
+        
+        categories.forEach(cat => {
+          const chip = document.createElement('button');
+          chip.className = `filter-chip ${cat === activeGameFilter ? 'active' : ''}`;
+          chip.innerText = cat === 'All' ? 'All Categories' : `${gameCategoryEmojis[cat] || '🎲'} ${cat}`;
+          chip.onclick = () => filterGames(cat);
+          chipContainer.appendChild(chip);
+        });
+      } else {
+        // Player count view mode
+        const buckets = ['All', 'Duo', 'Small Group', 'Medium Crew', 'Big Party'];
+        buckets.forEach(bucket => {
+          const chip = document.createElement('button');
+          chip.className = `filter-chip ${bucket === activeGameFilter ? 'active' : ''}`;
+          chip.innerText = bucket === 'All' ? 'All Sizes' : bucket;
+          chip.onclick = () => filterGames(bucket);
+          chipContainer.appendChild(chip);
+        });
+      }
+    }
+
+    function filterGames(filterVal) {
+      activeGameFilter = filterVal;
+      
+      // Set active chip class
+      const chipContainer = document.getElementById('games-filter-chips');
+      chipContainer.querySelectorAll('.filter-chip').forEach(btn => {
+        if (btn.innerText.includes(filterVal) || (filterVal === 'All' && (btn.innerText.includes('All Categories') || btn.innerText.includes('All Sizes')))) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      renderGamesLibrary();
+    }
+
+    function getPlayerBucket(playersStr) {
+      const maxP = getMaxPlayers(playersStr);
+      if (maxP === 2) return 'Duo';
+      if (maxP >= 3 && maxP <= 4) return 'Small Group';
+      if (maxP >= 5 && maxP <= 8) return 'Medium Crew';
+      return 'Big Party';
+    }
+
+    function renderGamesLibrary() {
+      const container = document.getElementById('games-library-container');
+      container.innerHTML = '';
+
+      // Initialize filter chips if empty
+      if (document.getElementById('games-filter-chips').children.length === 0) {
+        renderGamesFilterChips();
+      }
+
+      // Filter games list based on active filters
+      let listToRender = [...gamesData];
+
+      if (activeGameViewMode === 'category') {
+        if (activeGameFilter !== 'All') {
+          listToRender = listToRender.filter(g => g.category === activeGameFilter);
+        }
+
+        // Group by category
+        const groups = {};
+        listToRender.forEach(game => {
+          if (!groups[game.category]) groups[game.category] = [];
+          groups[game.category].push(game);
+        });
+
+        // Loop through categories and display
+        for (const cat in groups) {
+          const catColor = gameCategoryColors[cat] || '#ffffff';
+          const catEmoji = gameCategoryEmojis[cat] || '🎲';
+          const gamesInGroup = groups[cat];
+
+          const groupSection = document.createElement('div');
+          groupSection.className = 'group-section';
+
+          groupSection.innerHTML = `
+            <div class="group-header" style="border-left: 5px solid ${catColor};">
+              <span>${catEmoji} ${cat}</span>
+              <span class="group-count-badge">${gamesInGroup.length} Games</span>
+            </div>
+            <div class="library-grid"></div>
+          `;
+          
+          const grid = groupSection.querySelector('.library-grid');
+          gamesInGroup.forEach(game => {
+            grid.appendChild(createGameCard(game));
+          });
+
+          container.appendChild(groupSection);
+        }
+
+      } else {
+        // Player count view mode
+        if (activeGameFilter !== 'All') {
+          listToRender = listToRender.filter(g => getPlayerBucket(g.players) === activeGameFilter);
+        }
+
+        // Define groups
+        const groups = {
+          'Duo': { label: '🎮 Duo (max 2 players)', list: [] },
+          'Small Group': { label: '👥 Small Group (3–4 players)', list: [] },
+          'Medium Crew': { label: '🎭 Medium Crew (5–8 players)', list: [] },
+          'Big Party': { label: '🎉 Big Party (9+ players)', list: [] }
+        };
+
+        listToRender.forEach(game => {
+          const bucket = getPlayerBucket(game.players);
+          if (groups[bucket]) groups[bucket].list.push(game);
+        });
+
+        for (const key in groups) {
+          const grp = groups[key];
+          if (grp.list.length === 0) continue;
+
+          const groupSection = document.createElement('div');
+          groupSection.className = 'group-section';
+
+          groupSection.innerHTML = `
+            <div class="group-header" style="border-left: 5px solid var(--gold);">
+              <span>${grp.label}</span>
+              <span class="group-count-badge">${grp.list.length} Games</span>
+            </div>
+            <div class="library-grid"></div>
+          `;
+          
+          const grid = groupSection.querySelector('.library-grid');
+          grp.list.forEach(game => {
+            grid.appendChild(createGameCard(game));
+          });
+
+          container.appendChild(groupSection);
+        }
+      }
+    }
+
+    function createGameCard(game) {
+      const container = document.createElement('div');
+      container.className = 'game-card-container';
+      container.dataset.gameId = game.id;
+
+      const catColor = gameCategoryColors[game.category] || '#ffffff';
+      const catEmoji = gameCategoryEmojis[game.category] || '🎲';
+
+      // Difficulty dots representation
+      let diffColor = 'green';
+      let dotCount = 1;
+      if (game.difficulty === 'Medium') {
+        diffColor = 'yellow';
+        dotCount = 2;
+      } else if (game.difficulty === 'Hard') {
+        diffColor = 'red';
+        dotCount = 3;
+      }
+      let dotsHtml = '';
+      for (let d = 0; d < dotCount; d++) {
+        dotsHtml += `<div class="dot ${diffColor}"></div>`;
+      }
+
+      container.innerHTML = `
+        <div class="metallic-card">
+          <!-- Corner Label Top Left -->
+          <div class="card-corner top-left">
+            <span class="card-corner-emoji">${catEmoji}</span>
+            <span class="card-corner-difficulty" style="color: ${catColor};">${game.difficulty[0]}</span>
+          </div>
+
+          <!-- Card Center Content -->
+          <div class="card-center">
+            <span class="card-center-emoji">${catEmoji}</span>
+            <h4 class="card-name">${game.name}</h4>
+            <span class="card-type-badge" style="background: ${catColor};">${game.category}</span>
+          </div>
+
+          <!-- Bottom Row details -->
+          <div class="card-bottom-row">
+            <span class="card-players">👥 ${game.players}</span>
+            <div class="difficulty-dots">
+              ${dotsHtml}
+            </div>
+          </div>
+
+          <!-- Corner Label Bottom Right -->
+          <div class="card-corner bottom-right">
+            <span class="card-corner-emoji">${catEmoji}</span>
+            <span class="card-corner-difficulty" style="color: ${catColor};">${game.difficulty[0]}</span>
+          </div>
+          
+          ${game.available ? `
+            <!-- Request Game Hover State -->
+            <div class="card-overlay">
+              <button class="btn-request" onclick="handleGameRequest(this.closest('.game-card-container'), ${game.id})">
+                🎲 Request Game
+              </button>
+            </div>
+          ` : `
+            <!-- Locked / Coming Soon Badge Overlay -->
+            <div class="locked-overlay">
+              <div class="locked-badge">
+                🔒 Locked
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+      return container;
+    }
+
+    function handleGameRequest(cardContainer, gameId) {
+      if (cardContainer) {
+        // Spin Y animation
+        cardContainer.classList.add('spinning');
+        cardContainer.addEventListener('animationend', () => {
+          cardContainer.classList.remove('spinning');
+        }, { once: true });
+      }
+
+      // Add game request to cart
+      addToCart('game', gameId);
+    }
+
+    /* ==========================================
+       CART & BILLING NOTIFICATION SYSTEM
+       ========================================== */
+    function toggleCartDrawer() {
+      document.getElementById('cart-drawer').classList.toggle('open');
+      document.getElementById('cart-backdrop').classList.toggle('open');
+    }
+
+    function addToCart(type, itemId) {
+      let itemToAdd;
+      if (type === 'food') {
+        const foodItem = menuItems.find(item => item.id === itemId);
+        if (foodItem) {
+          itemToAdd = {
+            id: 'food_' + foodItem.id,
+            originalId: foodItem.id,
+            type: 'food',
+            name: foodItem.name,
+            price: foodItem.price,
+            emoji: foodItem.emoji,
+            category: foodItem.category
+          };
+        }
+      } else {
+        const gameItem = gamesData.find(item => item.id === itemId);
+        if (gameItem) {
+          itemToAdd = {
+            id: 'game_' + gameItem.id,
+            originalId: gameItem.id,
+            type: 'game',
+            name: gameItem.name,
+            price: 0, // Game requests are free
+            emoji: '🎲',
+            category: gameItem.category
+          };
+        }
+      }
+
+      if (itemToAdd) {
+        cart.push(itemToAdd);
+        updateCartBadge();
+        renderCartItems();
+        showFeedbackToast(`Added "${itemToAdd.name}" to cart!`, 'teal');
+      }
+    }
+
+    function removeFromCart(cartItemId) {
+      const idx = cart.findIndex(item => item.id === cartItemId);
+      if (idx !== -1) {
+        const removed = cart.splice(idx, 1)[0];
+        updateCartBadge();
+        renderCartItems();
+        showFeedbackToast(`Removed "${removed.name}" from cart`, 'gold');
+      }
+    }
+
+    function updateCartBadge() {
+      const badge = document.getElementById('cart-count-badge');
+      badge.innerText = cart.length;
+      badge.style.display = cart.length > 0 ? 'flex' : 'none';
+    }
+
+    function renderCartItems() {
+      const list = document.getElementById('cart-items-list');
+      const emptyState = document.getElementById('cart-empty-state');
+      
+      // Clear previous list elements
+      list.querySelectorAll('.cart-item-card').forEach(el => el.remove());
+
+      if (cart.length === 0) {
+        emptyState.style.display = 'flex';
+        document.getElementById('cart-total-amount').innerText = '₹0';
+        return;
+      }
+
+      emptyState.style.display = 'none';
+      let total = 0;
+
+      cart.forEach(item => {
+        total += item.price;
+        const card = document.createElement('div');
+        card.className = 'cart-item-card';
+        
+        let typeBadgeColor = 'var(--gold)';
+        let displayType = 'Food';
+        if (item.type === 'game') {
+          typeBadgeColor = '#a29bfe';
+          displayType = 'Game Request';
+        } else {
+          if (item.category === 'Cold Drinks') typeBadgeColor = 'var(--food-cold-drinks)';
+          else if (item.category === 'Snacks') typeBadgeColor = 'var(--food-snacks)';
+          else if (item.category === 'Desserts') typeBadgeColor = 'var(--food-desserts)';
+          else if (item.category === 'Combos') typeBadgeColor = 'var(--food-combos)';
+          else typeBadgeColor = 'var(--food-hot-drinks)';
+        }
+
+        card.innerHTML = `
+          <div class="cart-item-info">
+            <span class="cart-item-emoji">${item.emoji}</span>
+            <div class="cart-item-details">
+              <span class="cart-item-name">${item.name}</span>
+              <div class="cart-item-tags">
+                <span class="cart-item-tag" style="background: ${typeBadgeColor}15; color: ${typeBadgeColor}; border: 1px solid ${typeBadgeColor}40;">
+                  ${displayType}
+                </span>
+              </div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span class="cart-item-price">${item.price > 0 ? `₹${item.price}` : 'FREE'}</span>
+            <button class="btn-remove-item" onclick="removeFromCart('${item.id}')" title="Remove Item">✕</button>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+
+      document.getElementById('cart-total-amount').innerText = `₹${total}`;
+    }
+
+    // Checkout / Order placement
+    function submitOrder() {
+      if (cart.length === 0) {
+        showFeedbackToast("Cannot send order. Cart is empty!", "gold");
+        return;
+      }
+
+      // Close Cart Drawer
+      toggleCartDrawer();
+
+      // Trigger Sequential Kitchen & Billing Toasts
+      // Toast 1: Teal (immediate)
+      showFeedbackToast("✅ Order confirmed! Kitchen notified 🍳", "teal");
+
+      // Toast 2: Gold (800ms delay)
+      setTimeout(() => {
+        showFeedbackToast(`💰 Billing system updated! [TABLE ${tableId}]`, "gold");
+      }, 800);
+
+      // Toast 3: Purple (1600ms delay)
+      setTimeout(() => {
+        showFeedbackToast("🎲 Your games are being prepared!", "purple");
+      }, 1600);
+
+      // Clear Cart state
+      cart = [];
+      updateCartBadge();
+      renderCartItems();
+    }
+
+    // TOASTS CREATOR
+    function showFeedbackToast(message, type) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      
+      toast.innerHTML = `
+        <span class="toast-content">${message}</span>
+        <button class="toast-close" onclick="this.parentElement.remove()">✕</button>
+      `;
+
+      container.appendChild(toast);
+      
+      // Auto close after 4 seconds
+      setTimeout(() => {
+        if (toast.parentElement) {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateX(100%)';
+          setTimeout(() => toast.remove(), 300);
+        }
+      }, 4000);
+    }
+
+    /* ==========================================
+       TAB 3: QR GENERATOR & PRINT SYSTEM
+       ========================================== */
+    function generateAllQRs() {
+      const grid = document.getElementById('qr-codes-grid');
+      const printGrid = document.getElementById('qr-print-grid');
+      
+      grid.innerHTML = '';
+      printGrid.innerHTML = '';
+
+      const baseUrl = document.getElementById('base-url-input').value.trim() || window.location.href.split('?')[0];
+
+      // We have 10 tables: T1 to T10
+      for (let t = 1; t <= 10; t++) {
+        const tId = `T${t}`;
+        const finalUrl = `${baseUrl}?table=${tId}`;
+
+        // Create Web View Card
+        const qrCard = document.createElement('div');
+        qrCard.className = 'qr-card';
+        qrCard.innerHTML = `
+          <div class="qr-card-title">Table ${tId}</div>
+          <div class="qr-code-holder" id="qr-holder-web-${tId}"></div>
+          <a href="${finalUrl}" target="_blank" class="qr-card-url">${finalUrl}</a>
+          <span class="qr-card-badge">Scan to Order</span>
+        `;
+        grid.appendChild(qrCard);
+
+        // Create Printable Card
+        const printCard = document.createElement('div');
+        printCard.className = 'print-qr-card';
+        printCard.innerHTML = `
+          <div class="print-qr-title">PLAYHOUSE CAFE — Table ${tId}</div>
+          <div class="print-qr-code-holder" id="qr-holder-print-${tId}"></div>
+          <div class="print-qr-url">${finalUrl}</div>
+          <span class="print-qr-badge">Scan to Order & Play 🎲</span>
+        `;
+        printGrid.appendChild(printCard);
+
+        // Render QR code to both containers
+        new QRCode(document.getElementById(`qr-holder-web-${tId}`), {
+          text: finalUrl,
+          width: 150,
+          height: 150,
+          colorDark : "#08081a",
+          colorLight : "#ffffff",
+          correctLevel : QRCode.CorrectLevel.H
+        });
+
+        new QRCode(document.getElementById(`qr-holder-print-${tId}`), {
+          text: finalUrl,
+          width: 150,
+          height: 150,
+          colorDark : "#08081a",
+          colorLight : "#ffffff",
+          correctLevel : QRCode.CorrectLevel.H
+        });
+      }
+    }
+
+    function printQRCodes() {
+      // Regene to match input values just in case
+      generateAllQRs();
+      // Call print dialog
+      window.print();
+    }
+
+    /* ==========================================
+       GEAR / ADMIN MODAL FUNCTIONS
+       ========================================== */
+    function openAdminModal() {
+      document.getElementById('admin-modal-backdrop').classList.add('open');
+      
+      if (isAdminLoggedIn) {
+        showAdminDashboard();
+      } else {
+        showAdminLogin();
+      }
+    }
+
+    function closeAdminModal() {
+      document.getElementById('admin-modal-backdrop').classList.remove('open');
+    }
+
+    function showAdminLogin() {
+      document.getElementById('admin-login-screen').style.display = 'flex';
+      document.getElementById('admin-dashboard-screen').style.display = 'none';
+      document.getElementById('admin-password').value = '';
+      document.getElementById('admin-password').focus();
+    }
+
+    function showAdminDashboard() {
+      document.getElementById('admin-login-screen').style.display = 'none';
+      document.getElementById('admin-dashboard-screen').style.display = 'block';
+      renderAdminMenuList();
+    }
+
+    function handleAdminLogin() {
+      const pwd = document.getElementById('admin-password').value;
+      if (pwd === 'playhouse2024') {
+        isAdminLoggedIn = true;
+        showAdminDashboard();
+        showFeedbackToast("🔓 Admin authentication successful!", "teal");
+      } else {
+        showFeedbackToast("❌ Incorrect password. Access denied.", "gold");
+      }
+    }
+
+    function renderAdminMenuList() {
+      const list = document.getElementById('admin-menu-list');
+      list.innerHTML = '';
+
+      menuItems.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'admin-menu-item';
+        row.innerHTML = `
+          <div class="admin-menu-item-info">
+            <span style="font-size: 1.2rem;">${item.emoji}</span>
+            <div>
+              <strong style="color: white; font-size: 0.9rem;">${item.name}</strong>
+              <div style="font-size: 0.72rem; color: var(--text-muted);">${item.category} • ₹${item.price}</div>
+            </div>
+          </div>
+          <button class="btn-delete-menu" onclick="deleteMenuItem(${item.id})">Delete</button>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function handleAddMenuItem() {
+      const name = document.getElementById('menu-item-name').value.trim();
+      const price = parseInt(document.getElementById('menu-item-price').value);
+      const emoji = document.getElementById('menu-item-emoji').value;
+      const category = document.getElementById('menu-item-category').value;
+      const desc = document.getElementById('menu-item-desc').value.trim();
+
+      if (!name || isNaN(price) || price < 0 || !desc) {
+        showFeedbackToast("⚠️ Please fill in all fields correctly.", "gold");
+        return;
+      }
+
+      const newItem = {
+        id: Date.now(), // Unique temporary ID
+        name,
+        price,
+        emoji,
+        category,
+        desc
+      };
+
+      // Add to menuItems
+      menuItems.push(newItem);
+      
+      // Persist
+      localStorage.setItem('playhouse_menu', JSON.stringify(menuItems));
+
+      // Reset Form fields
+      document.getElementById('menu-item-name').value = '';
+      document.getElementById('menu-item-price').value = '';
+      document.getElementById('menu-item-desc').value = '';
+
+      // Update Screen
+      renderAdminMenuList();
+      renderMenuGrid();
+
+      showFeedbackToast(`✅ Added "${name}" to menu!`, "teal");
+    }
+
+    function deleteMenuItem(itemId) {
+      menuItems = menuItems.filter(item => item.id !== itemId);
+      localStorage.setItem('playhouse_menu', JSON.stringify(menuItems));
+      
+      renderAdminMenuList();
+      renderMenuGrid();
+      
+      showFeedbackToast("🗑️ Item deleted successfully", "gold");
+    }
+
+    function resetMenuToDefaults() {
+      if (confirm("Are you sure you want to reset the menu to original defaults? All custom items will be deleted.")) {
+        menuItems = [...defaultMenu];
+        localStorage.setItem('playhouse_menu', JSON.stringify(menuItems));
+        
+        renderAdminMenuList();
+        renderMenuGrid();
+        
+        showFeedbackToast("🔄 Restored menu defaults successfully", "teal");
+      }
+    }
+  </script>
+</body>
+</html>
